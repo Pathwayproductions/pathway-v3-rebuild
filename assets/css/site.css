@@ -983,6 +983,24 @@
 @media(max-width:600px){.video-carousel__track{grid-auto-columns:86%;gap:14px}.video-card__title{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.video-carousel__track{scroll-behavior:auto}}
 
+/* Expand-on-play: once a card's video starts (.video-card__link.is-playing,
+   set by main.js), the playing card grows to roughly double width so the
+   video itself gets a noticeably bigger stage instead of staying boxed in
+   at the thumbnail's original size. aspect-ratio:16/9 on .video-card__visual
+   (above) means height follows width automatically — nothing else to resize.
+   :has() reaches up from the inner .video-card__link (where the class is
+   actually added) to the .video-card grid item (where grid-column lives).
+
+   Carousel only, and only at 900px+ (tablet/desktop): below that the track
+   already shows one card at ~86% of the viewport (see the 600px rule above)
+   — there's no spare width for "bigger" to mean anything, it would just
+   force extra horizontal scrolling to see the rest of the enlarged card, so
+   on phones the player simply plays at its normal carousel size. */
+@media(min-width:901px){
+  .video-carousel__track .video-card:has(.video-card__link.is-playing){grid-column:span 2}
+}
+.video-card:has(.video-card__link.is-playing) .video-card__visual{box-shadow:0 10px 30px rgba(0,0,0,.35)}
+
 /* One large card per view instead of 3-up — used for the Ad Films "Process"
    steps, where each image has its own baked-in heading/body text that needs
    real size to read. Same scroll-snap/arrow wiring as the video carousels,
@@ -1010,6 +1028,16 @@
 @media(max-width:1200px){.industry-video-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:700px){.industry-video-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:420px){.industry-video-grid{grid-template-columns:1fr}}
+
+/* Expand-on-play for the Industries grid: unlike the carousel above, this is
+   an ordinary (non-scrolling) grid, so "span 2" is safe at every breakpoint
+   — the browser clamps a span automatically when a row has fewer columns
+   than that, so at 2-column (700px) a playing card simply fills the whole
+   row (still "a little larger", not broken), and at 1-column (420px) a
+   span of 2 is clamped straight back down to 1, i.e. no visible change —
+   exactly right, since there's nothing left to grow into on a single
+   column. No breakpoint-specific override needed, unlike the carousel. */
+.industry-video-grid .video-card:has(.video-card__link.is-playing){grid-column:span 2}
 
 /* Image-led hero review: high-contrast readable text on responsive imagery. */
 .hero-light.hero-image-review{position:relative;isolation:isolate;display:flex;align-items:center;min-height:490px;padding:100px 0 72px;background:#18262c;color:#fff;overflow:hidden}
