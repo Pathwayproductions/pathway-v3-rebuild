@@ -100,11 +100,16 @@ document.querySelectorAll('[data-video-carousel]').forEach(carousel=>{
    is used for the embed to avoid setting YouTube cookies before playback is
    actually requested. */
 document.querySelectorAll('.video-card__link[data-yt-id]').forEach(link=>{
+  const visual=link.querySelector('.video-card__visual');
+  if(!visual)return;
+  // Saved once, before any click: the original thumbnail + play-button
+  // markup, so a later close restores exactly what was there rather than
+  // rebuilding it from scratch (and so the "expand on play" CSS, which
+  // keys off .is-playing, reverts the card to its normal size too).
+  const thumbnail=visual.innerHTML;
   link.addEventListener('click',e=>{
     e.preventDefault();
     if(link.classList.contains('is-playing'))return;
-    const visual=link.querySelector('.video-card__visual');
-    if(!visual)return;
     const id=link.dataset.ytId;
     const title=link.querySelector('.video-card__title');
     const iframe=document.createElement('iframe');
@@ -113,7 +118,22 @@ document.querySelectorAll('.video-card__link[data-yt-id]').forEach(link=>{
     iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
     iframe.allowFullscreen=true;
     iframe.loading='lazy';
-    visual.replaceChildren(iframe);
+    const closeBtn=document.createElement('button');
+    closeBtn.type='button';
+    closeBtn.className='video-card__close';
+    closeBtn.setAttribute('aria-label','Close video');
+    closeBtn.textContent='✕';
+    closeBtn.addEventListener('click',ev=>{
+      // Stop this from also reaching the <a>'s own click handler (it's a
+      // descendant of the link) and stop the browser from then following
+      // the link's href — either would undo the restore below or navigate
+      // away instead of simply closing the player.
+      ev.preventDefault();
+      ev.stopPropagation();
+      visual.innerHTML=thumbnail;
+      link.classList.remove('is-playing');
+    });
+    visual.replaceChildren(iframe,closeBtn);
     link.classList.add('is-playing');
   });
 });
