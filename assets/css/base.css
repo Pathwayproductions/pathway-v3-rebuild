@@ -226,7 +226,16 @@ h1,h2,h3{margin:0}
   .footer-sitemap{grid-template-columns:1fr 1fr;gap:28px}
 }
 @media(max-width:480px){
-  .footer-sitemap{grid-template-columns:1fr}
+  /* Arun asked for 2 paired rows (Creative Productions + Digital Marketing,
+     then Strategy & Consulting + Company) rather than 4 full-width blocks
+     stacked one under another — this used to collapse to a single column
+     here, which is what produced that 4-block stack on ordinary phone
+     widths (most phones are narrower than 480px). Narrower column gap than
+     the 850px tier above since there's less width to share between two
+     columns; checked at 320-430px — the few longer labels (e.g. "TV
+     Commercial Release & Distribution") wrap to a second line but stay
+     perfectly legible, nothing truncates or overlaps. */
+  .footer-sitemap{grid-template-columns:1fr 1fr;gap:16px 20px}
 }
 
 /* ---------- Pending-route interception banner (internal review build only) ---------- */
