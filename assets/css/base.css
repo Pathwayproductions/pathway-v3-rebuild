@@ -225,17 +225,54 @@ h1,h2,h3{margin:0}
 @media(max-width:850px){
   .footer-sitemap{grid-template-columns:1fr 1fr;gap:28px}
 }
+/* Footer accordion toggle button — built by JS (assets/js/main.js) into
+   every .footer-col h4 on every page. Hidden outside the narrow tier below;
+   on tablet/desktop the heading is just a heading and all links stay
+   visible, same as before. */
+.footer-col__toggle{
+  display:none;background:none;border:0;padding:4px;margin:-4px -4px -4px 0;
+  cursor:pointer;flex-shrink:0;line-height:1;
+}
+.footer-col__toggle::after{
+  content:'+';font:300 24px/1 var(--sans);color:var(--blue-text);
+  display:block;transition:transform .15s ease;
+}
+.footer-col.is-open .footer-col__toggle::after{transform:rotate(45deg)}
+.footer-col__toggle:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
 @media(max-width:480px){
-  /* Arun asked for 2 paired rows (Creative Productions + Digital Marketing,
-     then Strategy & Consulting + Company) rather than 4 full-width blocks
-     stacked one under another — this used to collapse to a single column
-     here, which is what produced that 4-block stack on ordinary phone
-     widths (most phones are narrower than 480px). Narrower column gap than
-     the 850px tier above since there's less width to share between two
-     columns; checked at 320-430px — the few longer labels (e.g. "TV
-     Commercial Release & Distribution") wrap to a second line but stay
-     perfectly legible, nothing truncates or overlaps. */
-  .footer-sitemap{grid-template-columns:1fr 1fr;gap:16px 20px}
+  /* Superseded the earlier 2-column pairing at this width: Arun then asked
+     for the 4 groups back as separate headings, each independently
+     collapsible/tap-to-expand — an accordion, same visual language as the
+     .faq-group/.faq-item pattern already used on the FAQ section
+     (assets/css/site.css) for consistency: hairline top/bottom rules, a
+     "+" that rotates to "x" on open. The .footer-col__links/__links-inner
+     wrapper and the .footer-col__toggle button are both added by JS
+     (assets/js/main.js, footer accordion block) at runtime, so every one of
+     the 38 pages gets this from the one shared script without a markup
+     edit per file. Tablet (481-850px) keeps the plain always-visible
+     2-column grid above, unchanged — only phone widths get the accordion.
+     Two of the four headings (Creative Productions, Digital Marketing) are
+     themselves links to their category page — that link must keep
+     navigating normally, so only the dedicated toggle button (or a tap on
+     the row's empty space) opens/closes the list; see main.js for how the
+     click is routed. */
+  .footer-sitemap{grid-template-columns:1fr;gap:0}
+  .footer-col{border-top:1px solid var(--line)}
+  .footer-col:last-child{border-bottom:1px solid var(--line)}
+  .footer-col h4{
+    margin:0;padding:16px 2px;cursor:pointer;user-select:none;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+  }
+  .footer-col__toggle{display:block}
+  .footer-col__links{
+    display:grid;grid-template-rows:0fr;
+    transition:grid-template-rows .25s ease;
+  }
+  .footer-col.is-open .footer-col__links{grid-template-rows:1fr}
+  .footer-col__links-inner{overflow:hidden}
+  .footer-col__links-inner a{padding:7px 2px}
+  .footer-col.is-open .footer-col__links-inner{padding-bottom:10px}
 }
 
 /* ---------- Pending-route interception banner (internal review build only) ---------- */

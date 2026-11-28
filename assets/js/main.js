@@ -462,3 +462,78 @@ document.querySelectorAll('[data-reveal-trigger]').forEach(btn=>{
   // already carries enough score from earlier pages to fire immediately.
   maybeShowNudge();
 })();
+
+/**
+ * Footer sitemap — mobile accordion.
+ *
+ * The 4 footer groups (Creative Productions / Digital Marketing / Strategy
+ * & Consulting / Company) are a static always-visible grid on tablet and
+ * desktop (assets/css/base.css handles that with plain CSS, no JS needed).
+ * On narrow phones (<=480px) each group instead becomes its own
+ * independently collapsible heading, closed by default, to keep the
+ * footer from being one long wall of links.
+ *
+ * This runs on every page (footer markup is identical sitewide) and wraps
+ * each .footer-col's link list in .footer-col__links > __links-inner (an
+ * animatable grid-rows wrapper) and appends a .footer-col__toggle button
+ * to its heading — so no per-page markup edit was needed. The CSS keeps
+ * the toggle button display:none outside the <=480px tier, so this
+ * wrapping is inert everywhere else; it only changes behaviour at phone
+ * widths.
+ *
+ * Two of the four headings (Creative Productions, Digital Marketing) are
+ * themselves links to their category page. That link must keep navigating
+ * normally — only the toggle button, or a tap on empty space in the
+ * heading row, opens/closes the list.
+ */
+(function () {
+  'use strict';
+
+  var cols = document.querySelectorAll('.footer-sitemap > .footer-col');
+  cols.forEach(function (col) {
+    var heading = col.querySelector('h4');
+    if (!heading) return;
+    var linkEls = Array.prototype.slice.call(col.children).filter(function (el) {
+      return el.tagName === 'A';
+    });
+    if (!linkEls.length) return;
+
+    var inner = document.createElement('div');
+    inner.className = 'footer-col__links-inner';
+    linkEls.forEach(function (a) { inner.appendChild(a); });
+
+    var wrap = document.createElement('div');
+    wrap.className = 'footer-col__links';
+    wrap.appendChild(inner);
+    col.appendChild(wrap);
+
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'footer-col__toggle';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', 'Show ' + heading.textContent.trim() + ' links');
+    heading.appendChild(toggle);
+
+    function setOpen(open) {
+      col.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    }
+    function toggleOpen() {
+      setOpen(!col.classList.contains('is-open'));
+    }
+
+    toggle.addEventListener('click', function (e) {
+      e.preventDefault();
+      toggleOpen();
+    });
+
+    // A tap anywhere else on the heading row also opens/closes it — a
+    // bigger, easier target on a phone — but not on the heading's own
+    // link where one exists (that must navigate, not toggle).
+    heading.addEventListener('click', function (e) {
+      if (e.target === toggle || toggle.contains(e.target)) return; // own handler above
+      if (e.target.closest('a')) return; // real nav link (Creative Productions / Digital Marketing)
+      toggleOpen();
+    });
+  });
+})();
