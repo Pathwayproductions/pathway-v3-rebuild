@@ -93,11 +93,35 @@
       closePopup(true);
     });
 
+    function consentBannerShowing() {
+      // Both this popup and the cookie-consent banner are bottom-fixed on
+      // mobile — don't stack this on top of (or behind) the banner, which
+      // is the one that must legally be seen first.
+      var banner = document.getElementById('pw-consent');
+      return !!(banner && banner.classList.contains('is-visible'));
+    }
+
     var revealed = false;
     function reveal() {
       if (revealed || window.__meetPopupShown) return; // re-check: the
       // engagement nudge in main.js could have shown its own popup in the
       // gap between init() and this timer/scroll firing
+      if (consentBannerShowing()) {
+        // Wait it out rather than losing this one-shot trigger — retry
+        // shortly until the banner's gone (visitor answered it) or we've
+        // waited long enough that showing it late isn't worth pursuing.
+        var waited = 0;
+        var retry = setInterval(function () {
+          waited += 1000;
+          if (!consentBannerShowing()) {
+            clearInterval(retry);
+            reveal();
+          } else if (waited > 30000) {
+            clearInterval(retry);
+          }
+        }, 1000);
+        return;
+      }
       revealed = true;
       window.__meetPopupShown = true;
       popup.classList.add('is-visible');

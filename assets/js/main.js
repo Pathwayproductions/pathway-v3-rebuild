@@ -394,11 +394,24 @@ document.querySelectorAll('[data-reveal-trigger]').forEach(btn=>{
     });
   }
 
+  function consentBannerShowing(){
+    // Both this popup and the cookie-consent banner are bottom-fixed; the
+    // banner is legally the one that must win, so don't stack this popup
+    // on top of (or behind) it — wait it out. Not marking `shown` here
+    // means the very next check (5s interval tick, or the next qualifying
+    // click) tries again, so a visitor who dismisses the banner quickly
+    // still gets the nudge almost immediately after, just not at the same
+    // instant.
+    var banner=document.getElementById('pw-consent');
+    return !!(banner&&banner.classList.contains('is-visible'));
+  }
+
   function maybeShowNudge(){
     var s=load();
     if(dismissedBefore()||s.shown||window.__meetPopupShown)return;
     if(totalScore(s)<THRESHOLD)return;
     if(!window.PathwayMeetings)return; // meeting-widget.js not loaded on this page
+    if(consentBannerShowing())return;
     s.shown=true;save(s);
     showPopup();
   }
