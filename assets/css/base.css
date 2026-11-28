@@ -282,16 +282,9 @@ h1,h2,h3{margin:0}
   .footer-col h4{
     margin:0;padding:16px 2px;cursor:pointer;user-select:none;
     display:flex;align-items:center;justify-content:space-between;gap:16px;
-    transition:color .15s ease;
   }
-  /* Open state picks up the same blue-text used for every other "this one
-     is active" moment on the site (industry-filter buttons, FAQ answers
-     open) rather than a new decoration — so a visitor scanning a stack of
-     four headings can tell which one they're mid-reading at a glance. */
-  .footer-col.is-open h4{color:var(--blue-text)}
   .footer-col__toggle{display:block}
   .footer-col__count{display:inline}
-  .footer-col.is-open .footer-col__count{color:var(--blue-text)}
   .footer-col__links{
     display:grid;grid-template-rows:0fr;
     transition:grid-template-rows .25s ease;
