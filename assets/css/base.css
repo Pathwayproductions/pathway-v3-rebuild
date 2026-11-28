@@ -123,10 +123,14 @@ img{max-width:100%;display:block}
      a single "…", so the trail reads as one line: Home / … / Crew & Equipment.
      The full trail stays in the DOM and in the page's BreadcrumbList schema
      either way — this only changes what's visually shown, so no SEO impact.
+
+     Scoped to ol:has(li:nth-child(4)) — i.e. only a trail with a 4th item —
+     so the ~30 pages with a 2-3 level trail (which already fit on one line
+     fine) are left completely alone and don't grow an unnecessary "…".
      li:last-child wins the cascade over the plain li+li separator above
      because it's more specific, so no !important is needed. */
-  .breadcrumbs li:not(:first-child):not(:last-child){display:none}
-  .breadcrumbs ol:has(li:not(:first-child):not(:last-child)) li:last-child::before{
+  .breadcrumbs ol:has(li:nth-child(4)) li:not(:first-child):not(:last-child){display:none}
+  .breadcrumbs ol:has(li:nth-child(4)) li:last-child::before{
     content:'… /';margin:0 7px;color:#b7bcbe;
   }
   /* display:block (not the default li flex) so text-overflow actually
