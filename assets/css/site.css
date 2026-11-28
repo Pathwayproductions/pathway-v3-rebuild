@@ -1078,3 +1078,23 @@
 .faq-group-body{border-top:1px solid var(--line);padding-bottom:8px}
 .faq-group-body .faq-item:last-child{border-bottom:0}
 @media(max-width:700px){.faq-item summary{font-size:17px}}
+
+/* "Book a call" invite card — sitewide. Originally built homepage-only
+   (assets/css/meeting-popup.css, still loaded there) for a timer/scroll
+   trigger; duplicated here (same classes, same --meet-* variables from
+   meeting-widget.css, which is already loaded on every page) so the new
+   cross-page engagement nudge in main.js can show the identical card on
+   ANY page, not just the homepage. Keeping both copies is deliberate, not
+   a cleanup debt: the homepage keeps loading its own file unchanged, and
+   every other page gets this copy — if the two drift, update both. */
+.meet-popup{position:fixed;left:20px;bottom:20px;z-index:950;width:300px;max-width:calc(100vw - 40px);background:#fff;border-radius:var(--meet-radius);box-shadow:var(--meet-shadow);padding:20px 20px 18px;opacity:0;transform:translateY(16px);pointer-events:none;visibility:hidden;transition:opacity .3s ease,transform .3s ease,visibility .3s}
+.meet-popup.is-visible{opacity:1;transform:translateY(0);pointer-events:auto;visibility:visible}
+.meet-popup-close{position:absolute;top:10px;right:10px;width:24px;height:24px;border:none;background:none;color:var(--meet-muted);font-size:18px;line-height:1;cursor:pointer;border-radius:50%}
+.meet-popup-close:hover{background:#F1F3F5;color:var(--meet-ink)}
+.meet-popup-icon{width:34px;height:34px;border-radius:9px;background:rgba(38,156,194,.12);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.meet-popup-icon svg{width:18px;height:18px;fill:var(--meet-blue)}
+.meet-popup-title{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--meet-ink)}
+.meet-popup-text{margin:0 0 14px;font-size:13px;line-height:1.5;color:var(--meet-muted);padding-right:10px}
+.meet-popup-cta{display:inline-flex;align-items:center;justify-content:center;width:100%;border:none;border-radius:8px;background:var(--meet-blue);color:#fff;font-size:14px;font-weight:600;font-family:inherit;padding:11px 14px;cursor:pointer;transition:opacity .15s ease}
+.meet-popup-cta:hover{opacity:.9}
+@media(max-width:480px){.meet-popup{left:12px;width:calc(100vw - 24px);bottom:12px;padding:18px 16px 16px}}

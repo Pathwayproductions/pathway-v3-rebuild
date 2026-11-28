@@ -69,6 +69,11 @@
   function init() {
     if (dismissedBefore()) return;
     if (!window.PathwayMeetings) return; // meeting-widget.js failed to load — fail quiet, no broken popup
+    // main.js's cross-page engagement nudge (assets/js/main.js, runs on
+    // every page including this one) can fire its own copy of this same
+    // popup before this timer/scroll trigger does. Guard both ways so
+    // whichever fires first wins and the other never double-shows it.
+    if (window.__meetPopupShown) return;
 
     var popup = buildPopup();
 
@@ -90,8 +95,11 @@
 
     var revealed = false;
     function reveal() {
-      if (revealed) return;
+      if (revealed || window.__meetPopupShown) return; // re-check: the
+      // engagement nudge in main.js could have shown its own popup in the
+      // gap between init() and this timer/scroll firing
       revealed = true;
+      window.__meetPopupShown = true;
       popup.classList.add('is-visible');
     }
     var timer = setTimeout(reveal, DELAY_MS);

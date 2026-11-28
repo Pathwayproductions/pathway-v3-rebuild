@@ -283,3 +283,169 @@ document.querySelectorAll('[data-reveal-trigger]').forEach(btn=>{
     }
   });
 });
+
+/* Cross-page "book a call" engagement nudge.
+   Arun asked for logic beyond a single video's watch-% — something that
+   looks at the whole visit: browsing into more than one service area,
+   overall time on site, and real interactions (a video played, a filter
+   used), not just scrolling past. Reuses the exact popup markup/CSS/CTA
+   already built for the homepage's own proactive popup (meeting-popup.js,
+   assets/css/site.css's .meet-popup rules) so it reads as one consistent
+   feature sitewide, not two different nudges — and shares that popup's
+   dismiss-forever localStorage key, so dismissing either suppresses both.
+
+   This is a v1 scoring model with reasoned starting weights, not a
+   calibrated one — there is no real visit data yet to tune against. Once
+   this has been live a few weeks, these weights/threshold are the first
+   place to revisit, using GA4 session data on how many points visitors
+   who actually book tend to rack up versus those who bounce.
+
+   Score sources (session-only — sessionStorage, not identity/CRM
+   tracking — each capped so no single one alone can trigger it):
+     +2  the 2nd distinct site "section" visited this session (e.g.
+         explainer-video-company -> corporate-video-productions), +1 each
+         further distinct section after that (cap +5) — browsing across
+         services is the single strongest signal of real comparison
+     +1  each additional distinct PAGE visited beyond the first
+     +1  per ~45s of active (tab-visible) time on site, added up across
+         pages this session (cap +4) — only counted while the tab is
+         actually the visible one, so a backgrounded tab racks up nothing
+     +2  the first video played this session, +1 each further video
+         (cap +5)
+     +1  first use of the Industries filter (a deliberate click, not idle
+         scrolling)
+   Threshold to show the nudge: 7 points — reachable only by combining
+   signals (e.g. 2 sections + 1 video, or 3 sections + a bit of time),
+   never by one action alone. Shown once per browser, ever. */
+(function(){
+  var STORE_KEY='pw_engagement_v1';
+  var DISMISS_KEY='pw_meeting_popup_v1'; // shared with meeting-popup.js
+  var THRESHOLD=7;
+  var SECTION_FIRST_BONUS=2,SECTION_EXTRA=1,SECTION_CAP=5;
+  var PAGE_EXTRA=1;
+  var TIME_UNIT_MS=45000,TIME_POINT=1,TIME_CAP=4;
+  var VIDEO_FIRST=2,VIDEO_EXTRA=1,VIDEO_CAP=5;
+  var FILTER_POINT=1;
+
+  function dismissedBefore(){
+    try{return localStorage.getItem(DISMISS_KEY)==='1';}catch(e){return false;}
+  }
+  function rememberDismissed(){
+    try{localStorage.setItem(DISMISS_KEY,'1');}catch(e){/* private mode / blocked storage — worst case it just asks again next visit */}
+  }
+  function freshState(){
+    return {pages:[],sections:[],sectionScore:0,videoScore:0,videoPlays:0,filterScore:0,timeMs:0,shown:false};
+  }
+  function load(){
+    try{
+      var raw=sessionStorage.getItem(STORE_KEY);
+      return raw?JSON.parse(raw):freshState();
+    }catch(e){return freshState();}
+  }
+  function save(state){
+    try{sessionStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){/* storage unavailable — nudge just won't fire this visit */}
+  }
+  function totalScore(state){
+    var pageScore=Math.max(0,state.pages.length-1)*PAGE_EXTRA;
+    var timeScore=Math.min(TIME_CAP,Math.floor(state.timeMs/TIME_UNIT_MS)*TIME_POINT);
+    return state.sectionScore+pageScore+timeScore+state.videoScore+state.filterScore;
+  }
+  function sectionOf(pathname){
+    var seg=pathname.replace(/^\/+|\/+$/g,'').split('/')[0];
+    return seg||'home';
+  }
+
+  // Record this pageview against the running session state straight away.
+  var state=load();
+  if(state.pages.indexOf(location.pathname)===-1)state.pages.push(location.pathname);
+  var section=sectionOf(location.pathname);
+  if(state.sections.indexOf(section)===-1){
+    state.sections.push(section);
+    var sectionsBeyondFirst=state.sections.length-1;
+    if(sectionsBeyondFirst===1)state.sectionScore+=SECTION_FIRST_BONUS;
+    else if(sectionsBeyondFirst>1)state.sectionScore=Math.min(SECTION_CAP,state.sectionScore+SECTION_EXTRA);
+  }
+  save(state);
+
+  function showPopup(){
+    window.__meetPopupShown=true;
+    var el=document.createElement('div');
+    el.className='meet-popup is-visible';
+    el.setAttribute('role','complementary');
+    el.setAttribute('aria-label','Book a call with Pathway Productions');
+    el.innerHTML=
+      '<button type="button" class="meet-popup-close" aria-label="Dismiss">×</button>'+
+      '<div class="meet-popup-icon">'+
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1V3a1 1 0 0 1 1-1Zm13 8H4v10h16V10ZM7 13h3v3H7v-3Z"/></svg>'+
+      '</div>'+
+      '<p class="meet-popup-title">Looking into a few things?</p>'+
+      '<p class="meet-popup-text">Happy to walk you through it directly — book a free 15-minute call whenever suits you.</p>'+
+      '<button type="button" class="meet-popup-cta">Book a call</button>';
+    document.body.appendChild(el);
+    function closePopup(remember){
+      el.classList.remove('is-visible');
+      if(remember)rememberDismissed();
+      setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},350);
+    }
+    el.querySelector('.meet-popup-close').addEventListener('click',function(){closePopup(true);});
+    el.querySelector('.meet-popup-cta').addEventListener('click',function(){
+      window.PathwayMeetings.open();
+      closePopup(true);
+    });
+  }
+
+  function maybeShowNudge(){
+    var s=load();
+    if(dismissedBefore()||s.shown||window.__meetPopupShown)return;
+    if(totalScore(s)<THRESHOLD)return;
+    if(!window.PathwayMeetings)return; // meeting-widget.js not loaded on this page
+    s.shown=true;save(s);
+    showPopup();
+  }
+
+  // Active (tab-visible) time accrual, checked every 5s — only counted
+  // while this tab is the one actually on screen, so a minimised or
+  // backgrounded tab doesn't rack up "time on site" for nobody reading it.
+  var lastTick=Date.now();
+  setInterval(function(){
+    var now=Date.now();
+    if(document.visibilityState==='visible'){
+      var s=load();
+      s.timeMs=(s.timeMs||0)+(now-lastTick);
+      save(s);
+      maybeShowNudge();
+    }
+    lastTick=now;
+  },5000);
+
+  // Video plays: a delegated click listener fires after the click-to-embed
+  // handler above has already added .is-playing, so a 0ms timeout is
+  // enough to read the settled state without duplicating that logic here.
+  document.addEventListener('click',function(e){
+    var link=e.target.closest&&e.target.closest('.video-card__link[data-yt-id]');
+    if(!link)return;
+    setTimeout(function(){
+      if(!link.classList.contains('is-playing'))return;
+      var s=load();
+      s.videoPlays=(s.videoPlays||0)+1;
+      s.videoScore=s.videoPlays===1?VIDEO_FIRST:Math.min(VIDEO_CAP,s.videoScore+VIDEO_EXTRA);
+      save(s);
+      maybeShowNudge();
+    },0);
+  });
+
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest&&e.target.closest('[data-industry-filter]');
+    if(!btn)return;
+    var s=load();
+    if(!s.filterScore){
+      s.filterScore=FILTER_POINT;
+      save(s);
+      maybeShowNudge();
+    }
+  });
+
+  // Covers a returning page within the same session whose sessionStorage
+  // already carries enough score from earlier pages to fire immediately.
+  maybeShowNudge();
+})();
