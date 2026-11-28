@@ -99,6 +99,17 @@ document.querySelectorAll('[data-video-carousel]').forEach(carousel=>{
    fallback — only an ordinary left-click is intercepted. youtube-nocookie.com
    is used for the embed to avoid setting YouTube cookies before playback is
    actually requested. */
+// Only one video plays at a time, sitewide. Without this, playing a second
+// card while a first was still embedded caused two problems Arun flagged:
+// (1) a newly-expanded card (see the "expand on play" CSS) could land half
+// off-screen in a horizontally-scrolling carousel, because the still-open
+// first video was still occupying its own expanded slot in the same row;
+// (2) two YouTube embeds playing audio at once. Tracking just one "close
+// the currently playing video" function, shared across every card on the
+// page, lets a new click clean up whatever was playing before — regardless
+// of which carousel or grid it was in.
+let activeVideoClose=null;
+
 document.querySelectorAll('.video-card__link[data-yt-id]').forEach(link=>{
   const visual=link.querySelector('.video-card__visual');
   if(!visual)return;
@@ -107,9 +118,15 @@ document.querySelectorAll('.video-card__link[data-yt-id]').forEach(link=>{
   // rebuilding it from scratch (and so the "expand on play" CSS, which
   // keys off .is-playing, reverts the card to its normal size too).
   const thumbnail=visual.innerHTML;
+  function closeThis(){
+    visual.innerHTML=thumbnail;
+    link.classList.remove('is-playing');
+    if(activeVideoClose===closeThis)activeVideoClose=null;
+  }
   link.addEventListener('click',e=>{
     e.preventDefault();
     if(link.classList.contains('is-playing'))return;
+    if(activeVideoClose)activeVideoClose();
     const id=link.dataset.ytId;
     const title=link.querySelector('.video-card__title');
     const iframe=document.createElement('iframe');
@@ -130,11 +147,26 @@ document.querySelectorAll('.video-card__link[data-yt-id]').forEach(link=>{
       // away instead of simply closing the player.
       ev.preventDefault();
       ev.stopPropagation();
-      visual.innerHTML=thumbnail;
-      link.classList.remove('is-playing');
+      closeThis();
     });
     visual.replaceChildren(iframe,closeBtn);
     link.classList.add('is-playing');
+    activeVideoClose=closeThis;
+    // The card just grew (see the "expand on play" CSS) — on the next
+    // frame, once that new size has actually been laid out, scroll it
+    // fully into view. This is what fixes the "half on-screen, half
+    // hidden" complaint: wherever the clicked card sits in the carousel's
+    // horizontal scroll, or however far down the page an Industries-grid
+    // card sits, it ends up fully visible rather than clipped at an edge.
+    requestAnimationFrame(()=>{
+      const card=link.closest('.video-card');
+      if(!card)return;
+      card.scrollIntoView({
+        behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',
+        block:'nearest',
+        inline:'center'
+      });
+    });
   });
 });
 
