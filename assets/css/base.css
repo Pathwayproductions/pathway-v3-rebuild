@@ -39,7 +39,19 @@ img{max-width:100%;display:block}
 /* ---------- Header / nav ---------- */
 .top{border-bottom:1px solid #e9e9e9;background:#fff;position:sticky;top:0;z-index:20}
 .nav{min-height:88px;display:flex;align-items:center;justify-content:space-between;gap:30px}
-.brand{display:flex;gap:13px;align-items:center}
+/* flex-shrink:0: without this, the mobile header row (logo / phone / Book a
+   call / Menu) was squeezing the LOGO specifically rather than any of its
+   siblings. The row's text buttons have their own content-driven minimum
+   width the browser won't shrink past, but a flex item wrapping an <img>
+   has no such floor — so the logo kept absorbing the entire shortfall,
+   while its fixed CSS height stayed put. img{max-width:100%} (above) then
+   clamped the image's rendered WIDTH down to that shrunken box while
+   height:40px held firm, squashing the aspect ratio — at a 375px viewport
+   it was rendering roughly half as wide as it should, at 320px barely a
+   sliver. flex-shrink:0 keeps this item at its natural, aspect-correct
+   size always; the mobile-specific sizing below (height reductions, tighter
+   .nav gap) is what actually makes room for it instead. */
+.brand{display:flex;gap:13px;align-items:center;flex-shrink:0}
 .brand-logo{height:40px;width:auto;display:block}
 .slash{height:31px;width:11px;transform:skew(-19deg);background:var(--blue);flex:none}
 .brandname{font-size:24px;letter-spacing:2px;font-weight:700;line-height:1}
@@ -229,7 +241,11 @@ h1,h2,h3{margin:0}
 #menu{display:none}
 @media(max-width:850px){
   .wrap{padding:0 22px}
-  .nav{min-height:72px}
+  /* Collapsed to logo / phone-icon / Book-a-call / Menu — four items with
+     real content-driven widths competing in one row, so the generous
+     30px desktop gap (meant for text nav links with room to breathe) is
+     cut down here to actually fit all four on a phone-width screen. */
+  .nav{min-height:72px;gap:10px}
   .navlinks{display:none;position:absolute;top:72px;left:0;right:0;background:#fff;padding:22px;flex-direction:column;align-items:start;border-bottom:1px solid var(--line);z-index:19;max-height:calc(100vh - 72px);overflow-y:auto}
   .navlinks.open{display:flex}
   .mobile{display:block}
@@ -263,5 +279,13 @@ h1,h2,h3{margin:0}
 }
 @media(max-width:480px){
   .brandname{font-size:19px}
-  .brand-logo{height:32px}
+  .brand-logo{height:30px}
+}
+@media(max-width:360px){
+  /* Matches meeting-widget.css's own 360px tier for the header's other
+     controls (.meet-header-btn) — shrinking the logo a bit further here
+     too is what leaves enough room for all four header items together on
+     the smallest common phone widths (320-360px), now that .brand no
+     longer shrinks past its natural (aspect-correct) size. */
+  .brand-logo{height:24px}
 }
