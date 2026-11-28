@@ -498,6 +498,8 @@ document.querySelectorAll('[data-reveal-trigger]').forEach(btn=>{
     });
     if (!linkEls.length) return;
 
+    var headingLabel = heading.textContent.trim(); // captured before any wrapping below
+
     var inner = document.createElement('div');
     inner.className = 'footer-col__links-inner';
     linkEls.forEach(function (a) { inner.appendChild(a); });
@@ -507,11 +509,25 @@ document.querySelectorAll('[data-reveal-trigger]').forEach(btn=>{
     wrap.appendChild(inner);
     col.appendChild(wrap);
 
+    // Group the heading's original content (plain text, or the Creative
+    // Productions/Digital Marketing link) with a quiet link-count badge
+    // inside one wrapper span, so the row still has exactly two flex
+    // children — this label and the toggle button below — for the
+    // space-between layout in base.css.
+    var label = document.createElement('span');
+    label.className = 'footer-col__label';
+    while (heading.firstChild) label.appendChild(heading.firstChild);
+    var count = document.createElement('span');
+    count.className = 'footer-col__count';
+    count.textContent = String(linkEls.length);
+    label.appendChild(count);
+    heading.appendChild(label);
+
     var toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'footer-col__toggle';
     toggle.setAttribute('aria-expanded', 'false');
-    toggle.setAttribute('aria-label', 'Show ' + heading.textContent.trim() + ' links');
+    toggle.setAttribute('aria-label', 'Show ' + headingLabel + ' links');
     heading.appendChild(toggle);
 
     function setOpen(open) {

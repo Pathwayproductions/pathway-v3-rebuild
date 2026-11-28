@@ -220,8 +220,14 @@ h1,h2,h3{margin:0}
 .footer-col h4{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;color:#5c6267;margin:0 0 16px}
 .footer-col h4 a{color:inherit}
 .footer-col h4 a:hover{color:var(--blue-text)}
-.footer-col a{display:block;font-size:13px;color:#51585c;padding:7px 0;text-align:left}
-.footer-col a:hover{color:var(--blue-text)}
+/* Direct-child combinator, not a bare descendant selector: the link list
+   lives as direct <a> children of .footer-col (JS later moves them into
+   .footer-col__links-inner, which this still reaches — see below), while
+   the heading's own link (Creative Productions/Digital Marketing) is
+   nested inside <h4> and must stay inline, not become this block-level
+   list-item style, or it collides with the link-count badge next to it. */
+.footer-col > a,.footer-col__links-inner a{display:block;font-size:13px;color:#51585c;padding:7px 0;text-align:left}
+.footer-col > a:hover,.footer-col__links-inner a:hover{color:var(--blue-text)}
 @media(max-width:850px){
   .footer-sitemap{grid-template-columns:1fr 1fr;gap:28px}
 }
@@ -239,6 +245,19 @@ h1,h2,h3{margin:0}
 }
 .footer-col.is-open .footer-col__toggle::after{transform:rotate(45deg)}
 .footer-col__toggle:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* Link-count badge, also built by JS, same display:none-unless-narrow
+   pattern as the toggle button above — a quiet hint of how much is behind
+   each heading before it's opened, read off the real number of links in
+   that group rather than an invented decoration. Sits inside
+   .footer-col__label, which JS wraps around the heading's original
+   content (plain text, or the Creative Productions/Digital Marketing
+   link) so the heading row still has exactly two flex children —
+   label and toggle — for the existing space-between layout. */
+.footer-col__label{display:inline}
+.footer-col__count{
+  display:none;font:400 11px/1 var(--sans);color:#8ba0a9;
+  margin-left:8px;
+}
 
 @media(max-width:480px){
   /* Superseded the earlier 2-column pairing at this width: Arun then asked
@@ -263,8 +282,16 @@ h1,h2,h3{margin:0}
   .footer-col h4{
     margin:0;padding:16px 2px;cursor:pointer;user-select:none;
     display:flex;align-items:center;justify-content:space-between;gap:16px;
+    transition:color .15s ease;
   }
+  /* Open state picks up the same blue-text used for every other "this one
+     is active" moment on the site (industry-filter buttons, FAQ answers
+     open) rather than a new decoration — so a visitor scanning a stack of
+     four headings can tell which one they're mid-reading at a glance. */
+  .footer-col.is-open h4{color:var(--blue-text)}
   .footer-col__toggle{display:block}
+  .footer-col__count{display:inline}
+  .footer-col.is-open .footer-col__count{color:var(--blue-text)}
   .footer-col__links{
     display:grid;grid-template-rows:0fr;
     transition:grid-template-rows .25s ease;
