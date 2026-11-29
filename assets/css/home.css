@@ -153,23 +153,23 @@
 .clients-intro p{font-size:15px;color:var(--on-dark-muted);margin:10px 0 0}
 
 /* ---- "Meet Our Clients" unlock row: lives under the stats grid, inside
-   the "By the numbers" section, and stays collapsed to nothing (the
-   button itself is also invisible until home-clients-reveal.js enhances
-   it — same display:none-until-enhanced rule every reveal trigger on
-   this site follows) until the curtain is raised. Previously parked
-   under column 2 ("Clients Served") to read as following on from that
-   specific stat, but that put it visibly left of the row's true center
-   on wider screens (and right of center at the 800px two-column tier) —
-   Arun asked for it centered on the page instead, so it now spans the
-   full row (grid-column:1/-1) with flex centering the button inside
-   that full width, regardless of the grid's column count at any
-   breakpoint. ---- */
+   the "By the numbers" section. Used to stay collapsed to nothing until
+   the curtain above it was raised; Arun asked for the button to show
+   irrespective of that interaction, so it's now visible as soon as the
+   page loads, same as the rest of the section (the button itself still
+   starts hidden until home-clients-reveal.js enhances it, same
+   display:none-until-enhanced rule every reveal trigger on this site
+   follows — that happens immediately on load now, not on a delay).
+   Previously parked under column 2 ("Clients Served") to read as
+   following on from that specific stat, but that put it visibly left of
+   the row's true center on wider screens (and right of center at the
+   800px two-column tier) — Arun asked for it centered on the page
+   instead, so it spans the full row (grid-column:1/-1) with flex
+   centering the button inside that full width, regardless of the grid's
+   column count at any breakpoint. ---- */
 .clients-unlock-row{
   display:grid;grid-template-columns:repeat(4,1fr);
-  max-height:0;opacity:0;overflow:hidden;visibility:hidden;
-  transition:opacity .5s ease,max-height .6s ease,visibility 0s linear 0s;
 }
-.clients-unlock-row.is-unlocked{max-height:200px;opacity:1;visibility:visible}
 .clients-unlock-wrap{grid-column:1/-1;display:flex;justify-content:center;padding-top:26px}
 @media(max-width:800px){
   .clients-unlock-row{grid-template-columns:1fr 1fr}

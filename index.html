@@ -308,11 +308,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div>
         </div>
       </div>
-      <!-- Hidden until the curtain above is raised (assets/js/home-clients-reveal.js
-           unlocks it once #stats-curtain reports data-state="revealed"). Aligned
-           under "Clients Served" on purpose — it's the stat this button follows
-           on from. Without JS this is plain visible HTML, same as every other
-           reveal on this page. -->
+      <!-- Always visible on load, regardless of whether the curtain above has
+           been raised (assets/js/home-clients-reveal.js just enhances the
+           button itself into view, same as every other reveal trigger on
+           this page — it no longer waits on #stats-curtain). Centered across
+           the full row, not tied to any one stat. -->
       <div class="clients-unlock-row">
         <div class="clients-unlock-wrap">
           <button type="button" class="pi-reveal-btn pi-reveal-btn--burst" id="clients-open-btn" aria-expanded="false" aria-controls="clients" data-label-on="Take a Bow" data-label-off="Meet Our Clients">
